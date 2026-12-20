@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AKSHAYVERSE — AI-Powered Education & Productivity Ecosystem</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+  <!-- React 18 & ReactDOM 18 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-[#070b14] text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+    /* Lightweight inline SVG icon helper so zero external icon-bundling issues occur */
+    const IconSvg = ({ d, className = 'w-4 h-4', fill = 'none' }) => (
+      <svg viewBox="0 0 24 24" className={className} fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {Array.isArray(d) ? d.map((p, i) => <path key={i} d={p} />) : <path d={d} />}
+      </svg>
+    );
+
+    const LayoutDashboard = (p) => <IconSvg {...p} d={["M3 3h7v9H3z", "M14 3h7v5h-7z", "M14 12h7v9h-7z", "M3 16h7v5H3z"]} />;
+    const BookOpen = (p) => <IconSvg {...p} d={["M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z", "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"]} />;
+    const Sparkles = (p) => <IconSvg {...p} d={["M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"]} />;
+    const Timer = (p) => <IconSvg {...p} d={["M10 2h4", "M12 14l3-3", "M12 6a8 8 0 1 0 8 8 8 8 0 0 0-8-8z"]} />;
+    const BarChart3 = (p) => <IconSvg {...p} d={["M3 3v18h18", "M18 17V9", "M13 17V5", "M8 17v-3"]} />;
+    const Users = (p) => <IconSvg {...p} d={["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", "M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M22 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"]} />;
+    const Bookmark = (p) => <IconSvg {...p} d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />;
+    const Target = (p) => <IconSvg {...p} d={["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z", "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"]} />;
+    const Settings = (p) => <IconSvg {...p} d={["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"]} />;
+    const Search = (p) => <IconSvg {...p} d={["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.35-4.35"]} />;
+    const Sun = (p) => <IconSvg {...p} d={["M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M12 2v2", "M12 20v2", "M4.93 4.93l1.41 1.41", "M17.66 17.66l1.41 1.41", "M2 12h2", "M20 12h2", "M6.34 17.66l-1.41 1.41", "M19.07 4.93l-1.41 1.41"]} />;
+    const Moon = (p) => <IconSvg {...p} d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />;
+    const ChevronRight = (p) => <IconSvg {...p} d="M9 18l6-6-6-6" />;
+    const Play = (p) => <IconSvg {...p} d="M5 3l14 9-14 9V3z" />;
+    const Pause = (p) => <IconSvg {...p} d={["M6 4h4v16H6z", "M14 4h4v16h-4z"]} />;
+    const RotateCcw = (p) => <IconSvg {...p} d={["M1 4v6h6", "M3.51 15a9 9 0 1 0 2.13-9.36L1 10"]} />;
+    const Send = (p) => <IconSvg {...p} d={["M22 2L11 13", "M22 2l-7 20-4-9-9-4 20-7z"]} />;
+    const Plus = (p) => <IconSvg {...p} d={["M12 5v14", "M5 12h14"]} />;
+    const Trash2 = (p) => <IconSvg {...p} d={["M3 6h18", "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"]} />;
+    const CheckCircle2 = (p) => <IconSvg {...p} d={["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M9 12l2 2 4-4"]} />;
+    const Circle = (p) => <IconSvg {...p} d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z" />;
+    const Clock = (p) => <IconSvg {...p} d={["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"]} />;
+    const ExternalLink = (p) => <IconSvg {...p} d={["M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", "M15 3h6v6", "M10 14L21 3"]} />;
+    const Video = (p) => <IconSvg {...p} d={["M23 7l-7 5 7 5V7z", "M14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"]} />;
+    const Menu = (p) => <IconSvg {...p} d={["M3 12h18", "M3 6h18", "M3 18h18"]} />;
+    const X = (p) => <IconSvg {...p} d={["M18 6L6 18", "M6 6l12 12"]} />;
+    const ArrowRight = (p) => <IconSvg {...p} d={["M5 12h14", "M12 5l7 7-7 7"]} />;
+    const Info = (p) => <IconSvg {...p} d={["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 16v-4", "M12 8h.01"]} />;
+    const Check = (p) => <IconSvg {...p} d="M20 6L9 17l-5-5" />;
+
+    /* Original AVI Illustrated Avatar */
+    function AviAvatar({ size = 40, expression = 'normal', className = '' }) {
+      return (
+        <div
+          className={`relative inline-flex items-center justify-center rounded-2xl overflow-hidden shrink-0 shadow-md ring-1 ring-white/15 bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900 ${className}`}
+          style={{ width: size, height: size }}
+          aria-label="AVI Avatar"
+        >
+          <svg viewBox="0 0 100 100" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="aviGlow" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stopColor="#818cf8" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="aviSkin" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#fde6d2" />
+                <stop offset="100%" stopColor="#f3c6a5" />
+              </linearGradient>
+              <linearGradient id="aviHair" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1e1b4b" />
+                <stop offset="100%" stopColor="#312e81" />
+              </linearGradient>
+            </defs>
+            <rect width="100" height="100" fill="url(#aviGlow)" />
+            <path d="M18 100 C20 78, 34 72, 50 72 C66 72, 80 78, 82 100 Z" fill="#1e293b" />
+            <path d="M36 74 L50 86 L64 74" fill="none" stroke="#8b5cf6" strokeWidth="3" strokeLinecap="round" />
+            <rect x="43" y="63" width="14" height="12" rx="6" fill="#eab896" />
+            <ellipse cx="50" cy="48" rx="23" ry="25" fill="url(#aviSkin)" />
+            <circle cx="27" cy="49" r="5" fill="#f3c6a5" />
+            <circle cx="73" cy="49" r="5" fill="#f3c6a5" />
+            <circle cx="73.5" cy="49" r="2.2" fill="#a78bfa" />
+            <path d="M25 46 C24 24, 38 15, 52 16 C68 17, 77 28, 75 46 C72 34, 65 29, 58 28 C52 27, 45 31, 36 32 C30 33, 27 38, 25 46 Z" fill="url(#aviHair)" />
+            <path d="M36 40 Q41 37.5 45 39.5" fill="none" stroke="#312e81" strokeWidth="2" strokeLinecap="round" />
+            <path d="M55 39.5 Q59 37.5 64 40" fill="none" stroke="#312e81" strokeWidth="2" strokeLinecap="round" />
+            {expression === 'happy' ? (
+              <>
+                <path d="M37 47 Q41 43 45 47" fill="none" stroke="#1e1b4b" strokeWidth="2.4" strokeLinecap="round" />
+                <path d="M55 47 Q59 43 63 47" fill="none" stroke="#1e1b4b" strokeWidth="2.4" strokeLinecap="round" />
+              </>
+            ) : (
+              <>
+                <ellipse cx="41" cy="47" rx="3.4" ry={expression === 'thinking' ? 2.8 : 3.8} fill="#1e1b4b" />
+                <ellipse cx="59" cy="47" rx="3.4" ry={expression === 'thinking' ? 2.8 : 3.8} fill="#1e1b4b" />
+                <circle cx="42.2" cy="45.6" r="1.2" fill="#ffffff" />
+                <circle cx="60.2" cy="45.6" r="1.2" fill="#ffffff" />
+              </>
+            )}
+            {expression === 'speaking' ? (
+              <ellipse cx="50" cy="60" rx="5" ry="3.2" fill="#9f5b52" />
+            ) : expression === 'thinking' ? (
+              <path d="M46 60 Q50 58.5 54 60" fill="none" stroke="#9f5b52" strokeWidth="2.2" strokeLinecap="round" />
+            ) : (
+              <path d="M43 58.5 Q50 64.5 57 58.5" fill="none" stroke="#9f5b52" strokeWidth="2.3" strokeLinecap="round" />
+            )}
+            <circle cx="34" cy="54" r="3.2" fill="#f472b6" opacity="0.18" />
+            <circle cx="66" cy="54" r="3.2" fill="#f472b6" opacity="0.18" />
+          </svg>
+        </div>
+      );
+    }
+
+    const STREAMS = {
+      PCM: ['Physics', 'Chemistry', 'Mathematics', 'English'],
+      PCB: ['Physics', 'Chemistry', 'Biology', 'English'],
+      PCMB: ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English'],
+      Commerce: ['Accountancy', 'Business Studies', 'Economics', 'English'],
+      Humanities: ['History', 'Political Science', 'Geography', 'English']
+    };
+
+    const CURRICULUM = {
+      '6': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Mathematics: [
+            { id: 'c6-m-1', name: 'Patterns in Mathematics', topics: ['Number sequences', 'Visual patterns', 'Relation to shapes'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-2', name: 'Lines and Angles', topics: ['Points and segments', 'Types of angles', 'Measuring angles'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-3', name: 'Number Play', topics: ['Estimating', 'Supercells', 'Palindromic numbers'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-4', name: 'Data Handling and Presentation', topics: ['Pictographs', 'Bar graphs', 'Interpreting data'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-5', name: 'Prime Time', topics: ['Factors and multiples', 'Prime numbers', 'Co-prime numbers'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-6', name: 'Perimeter and Area', topics: ['Perimeter of polygons', 'Area of rectangles & triangles'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-7', name: 'Fractions', topics: ['Equivalence', 'Comparing fractions', 'Addition & subtraction'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-8', name: 'Playing with Constructions', topics: ['Circles', 'Perpendiculars', 'Angles'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-9', name: 'Symmetry', topics: ['Line of symmetry', 'Rotational symmetry'], textbook: 'Ganita Prakash', status: 'Verified' },
+            { id: 'c6-m-10', name: 'The Other Side of Zero', topics: ['Integers', 'Negative numbers on number line'], textbook: 'Ganita Prakash', status: 'Verified' }
+          ],
+          Science: [
+            { id: 'c6-s-1', name: 'The Wonderful World of Science', topics: ['Scientific method', 'Observation and curiosity'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-2', name: 'Diversity in the Living World', topics: ['Grouping plants', 'Animals and habitats', 'Adaptations'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-3', name: 'Mindful Eating', topics: ['Components of food', 'Balanced diet', 'Food miles'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-4', name: 'Exploring Magnets', topics: ['Magnetic materials', 'Poles of a magnet', 'Compass'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-5', name: 'Measurement of Length and Motion', topics: ['Standard units', 'Types of motion'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-6', name: 'Materials Around Us', topics: ['Properties of materials', 'Grouping'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-7', name: 'Temperature and its Measurement', topics: ['Thermometers', 'Celsius scale'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-8', name: 'A Journey through States of Water', topics: ['Evaporation', 'Condensation', 'Water cycle'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-9', name: 'Methods of Separation in Everyday Life', topics: ['Handpicking', 'Sieving', 'Filtration'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-10', name: 'Living Creatures: Exploring their Characteristics', topics: ['Growth', 'Respiration', 'Life cycles'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-11', name: 'Nature’s Treasures', topics: ['Air', 'Water', 'Forests', 'Fossil fuels'], textbook: 'Curiosity', status: 'Verified' },
+            { id: 'c6-s-12', name: 'Beyond Earth', topics: ['Stars', 'Constellations', 'Solar system'], textbook: 'Curiosity', status: 'Verified' }
+          ],
+          'Social Science': [
+            { id: 'c6-ss-1', name: 'Locating Places on the Earth', topics: ['Latitude and longitude', 'Time zones', 'Maps'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-2', name: 'Oceans and Continents', topics: ['Distribution of water', 'Major continents'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-3', name: 'Landforms and Life', topics: ['Mountains', 'Plateaus', 'Plains'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-4', name: 'Timeline and Sources of History', topics: ['BC/AD', 'Archaeological sources'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-5', name: 'India, That Is Bharat', topics: ['Names of India', 'Historical geography'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-6', name: 'The Beginnings of Indian Civilisation', topics: ['Indus-Sarasvati civilisation', 'Town planning'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-7', name: 'India’s Cultural Roots', topics: ['Vedas', 'Upanishads', 'Buddhism & Jainism'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-8', name: 'Unity in Diversity, or Many in the One', topics: ['Cultural diversity', 'Festivals and food'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-9', name: 'Family and Community', topics: ['Roles in family', 'Community support'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-10', name: 'Grassroots Democracy — Part 1: Governance', topics: ['Three organs of government', 'Democracy'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-11', name: 'Grassroots Democracy — Part 2: Local Government in Rural Areas', topics: ['Panchayati Raj', 'Gram Sabha'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-12', name: 'Grassroots Democracy — Part 3: Local Government in Urban Areas', topics: ['Municipalities', 'Ward committees'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-13', name: 'The Value of Work', topics: ['Economic vs non-economic activities'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' },
+            { id: 'c6-ss-14', name: 'Economic Activities Around Us', topics: ['Primary, secondary & tertiary sectors'], textbook: 'Exploring Society: India and Beyond', status: 'Verified' }
+          ],
+          English: [
+            { id: 'c6-e-1', name: 'Fables and Folk Tales', topics: ['A Bottle of Dew', 'The Raven and the Fox'], textbook: 'Poorvi', status: 'Verified' },
+            { id: 'c6-e-2', name: 'Friendship', topics: ['The Unlikely Best Friends', 'A Friend’s Prayer'], textbook: 'Poorvi', status: 'Verified' },
+            { id: 'c6-e-3', name: 'Nurturing Nature', topics: ['Neem Baba', 'What a Bird Thought'], textbook: 'Poorvi', status: 'Verified' },
+            { id: 'c6-e-4', name: 'Sports and Wellness', topics: ['Change of Heart', 'The Winner'], textbook: 'Poorvi', status: 'Verified' },
+            { id: 'c6-e-5', name: 'Culture and Tradition', topics: ['Hamara Bharat – Incredible India!', 'The Kites'], textbook: 'Poorvi', status: 'Verified' }
+          ]
+        }
+      },
+      '7': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Mathematics: [
+            { id: 'c7-m-1', name: 'Integers', topics: ['Properties of addition', 'Multiplication of integers'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-2', name: 'Fractions and Decimals', topics: ['Multiplying fractions', 'Dividing decimals'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-3', name: 'Data Handling', topics: ['Mean, median, mode', 'Bar graphs'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-4', name: 'Simple Equations', topics: ['Setting up equations', 'Solving equations'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-5', name: 'Lines and Angles', topics: ['Complementary & supplementary', 'Transversal'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-6', name: 'The Triangle and its Properties', topics: ['Angle sum', 'Pythagoras property'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-7', name: 'Comparing Quantities', topics: ['Percentages', 'Profit & loss', 'Simple interest'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-8', name: 'Rational Numbers', topics: ['Standard form', 'Operations'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-9', name: 'Perimeter and Area', topics: ['Parallelogram', 'Triangle', 'Circle'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-10', name: 'Algebraic Expressions', topics: ['Terms and coefficients', 'Finding values'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-11', name: 'Exponents and Powers', topics: ['Laws of exponents', 'Standard form'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-12', name: 'Symmetry', topics: ['Lines of symmetry', 'Rotational symmetry'], textbook: 'NCERT Class 7 Maths', status: 'Verified' },
+            { id: 'c7-m-13', name: 'Visualising Solid Shapes', topics: ['Faces, edges, vertices', 'Nets'], textbook: 'NCERT Class 7 Maths', status: 'Verified' }
+          ],
+          Science: [
+            { id: 'c7-s-1', name: 'Nutrition in Plants', topics: ['Photosynthesis', 'Modes of nutrition'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-2', name: 'Nutrition in Animals', topics: ['Digestion in humans', 'Ruminants'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-3', name: 'Heat', topics: ['Temperature', 'Conduction', 'Convection', 'Radiation'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-4', name: 'Acids, Bases and Salts', topics: ['Natural indicators', 'Neutralisation'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-5', name: 'Physical and Chemical Changes', topics: ['Rusting', 'Crystallisation'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-6', name: 'Respiration in Organisms', topics: ['Aerobic & anaerobic', 'Breathing'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-7', name: 'Transportation in Animals and Plants', topics: ['Circulatory system', 'Xylem & phloem'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-8', name: 'Reproduction in Plants', topics: ['Asexual & sexual', 'Pollination'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-9', name: 'Motion and Time', topics: ['Speed', 'Distance-time graph'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-10', name: 'Electric Current and its Effects', topics: ['Circuit symbols', 'Electromagnet'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-11', name: 'Light', topics: ['Spherical mirrors', 'Lenses', 'Prism'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-12', name: 'Forests: Our Lifeline', topics: ['Food web', 'Conservation'], textbook: 'NCERT Class 7 Science', status: 'Verified' },
+            { id: 'c7-s-13', name: 'Wastewater Story', topics: ['Sewage treatment', 'Sanitation'], textbook: 'NCERT Class 7 Science', status: 'Verified' }
+          ],
+          'Social Science': [{ id: 'c7-ss-1', name: 'Environment', topics: ['Ecosystem', 'Natural environment', 'Human environment'], textbook: 'Our Environment', status: 'Verified' }],
+          English: [{ id: 'c7-e-1', name: 'Three Questions', topics: ['Reading comprehension', 'Vocabulary'], textbook: 'Honeycomb', status: 'Verified' }]
+        }
+      },
+      '8': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Mathematics: [
+            { id: 'c8-m-1', name: 'Rational Numbers', topics: ['Closure', 'Commutativity', 'Distributivity'], textbook: 'NCERT Class 8 Maths', status: 'Verified' },
+            { id: 'c8-m-2', name: 'Linear Equations in One Variable', topics: ['Solving with variables on both sides'], textbook: 'NCERT Class 8 Maths', status: 'Verified' },
+            { id: 'c8-m-3', name: 'Squares and Square Roots', topics: ['Finding square roots', 'Pythagorean triplets'], textbook: 'NCERT Class 8 Maths', status: 'Verified' }
+          ],
+          Science: [
+            { id: 'c8-s-1', name: 'Crop Production and Management', topics: ['Agricultural practices', 'Kharif and Rabi'], textbook: 'NCERT Class 8 Science', status: 'Verified' },
+            { id: 'c8-s-2', name: 'Force and Pressure', topics: ['Contact forces', 'Atmospheric pressure'], textbook: 'NCERT Class 8 Science', status: 'Verified' },
+            { id: 'c8-s-3', name: 'Light', topics: ['Laws of reflection', 'Human eye'], textbook: 'NCERT Class 8 Science', status: 'Verified' }
+          ],
+          'Social Science': [{ id: 'c8-ss-1', name: 'Resources', topics: ['Natural resources', 'Conservation'], textbook: 'Resources and Development', status: 'Verified' }],
+          English: [{ id: 'c8-e-1', name: 'The Best Christmas Present in the World', topics: ['Reading', 'Letter writing'], textbook: 'Honeydew', status: 'Verified' }]
+        }
+      },
+      '9': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Mathematics: [
+            { id: 'c9-m-1', name: 'Number Systems', topics: ['Irrational numbers', 'Real numbers on number line', 'Laws of exponents'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-2', name: 'Polynomials', topics: ['Zeroes of a polynomial', 'Factorisation', 'Algebraic identities'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-3', name: 'Coordinate Geometry', topics: ['Cartesian system', 'Plotting points'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-4', name: 'Linear Equations in Two Variables', topics: ['Solutions of linear equations'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-5', name: 'Introduction to Euclid’s Geometry', topics: ['Axioms and postulates'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-6', name: 'Lines and Angles', topics: ['Intersecting lines', 'Parallel lines'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-7', name: 'Triangles', topics: ['Congruence rules', 'Inequalities'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-8', name: 'Quadrilaterals', topics: ['Parallelograms', 'Mid-point theorem'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-9', name: 'Circles', topics: ['Chords and arcs', 'Cyclic quadrilaterals'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-10', name: 'Heron’s Formula', topics: ['Area of triangle'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-11', name: 'Surface Areas and Volumes', topics: ['Cone', 'Sphere', 'Hemisphere'], textbook: 'NCERT Class 9 Maths', status: 'Verified' },
+            { id: 'c9-m-12', name: 'Statistics', topics: ['Bar graphs', 'Histograms', 'Frequency polygons'], textbook: 'NCERT Class 9 Maths', status: 'Verified' }
+          ],
+          Science: [
+            { id: 'c9-s-1', name: 'Matter in Our Surroundings', topics: ['States of matter', 'Evaporation'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-2', name: 'Is Matter Around Us Pure?', topics: ['Solutions', 'Suspensions', 'Colloids'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-3', name: 'Atoms and Molecules', topics: ['Laws of chemical combination', 'Molecular mass'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-4', name: 'Structure of the Atom', topics: ['Thomson, Rutherford, Bohr models'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-5', name: 'The Fundamental Unit of Life', topics: ['Cell organelles', 'Plasma membrane'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-6', name: 'Tissues', topics: ['Plant tissues', 'Animal tissues'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-7', name: 'Motion', topics: ['Speed and velocity', 'Equations of motion', 'Graphs'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-8', name: 'Force and Laws of Motion', topics: ['Newton’s three laws', 'Momentum'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-9', name: 'Gravitation', topics: ['Universal law', 'Free fall', 'Buoyancy'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-10', name: 'Work and Energy', topics: ['Kinetic & potential energy', 'Power'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-11', name: 'Sound', topics: ['Propagation', 'Echo', 'Ultrasound'], textbook: 'NCERT Class 9 Science', status: 'Verified' },
+            { id: 'c9-s-12', name: 'Improvement in Food Resources', topics: ['Crop variety', 'Animal husbandry'], textbook: 'NCERT Class 9 Science', status: 'Verified' }
+          ],
+          'Social Science': [{ id: 'c9-ss-1', name: 'The French Revolution', topics: ['Causes', 'Abolition of monarchy'], textbook: 'India and the Contemporary World I', status: 'Verified' }],
+          English: [{ id: 'c9-e-1', name: 'The Fun They Had', topics: ['Future schools', 'Comprehension'], textbook: 'Beehive', status: 'Verified' }]
+        }
+      },
+      '10': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Mathematics: [
+            { id: 'c10-m-1', name: 'Real Numbers', topics: ['Fundamental Theorem of Arithmetic', 'Irrationality proofs'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-2', name: 'Polynomials', topics: ['Zeroes and coefficients'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-3', name: 'Pair of Linear Equations in Two Variables', topics: ['Substitution', 'Elimination'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-4', name: 'Quadratic Equations', topics: ['Factorisation', 'Quadratic formula', 'Nature of roots'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-5', name: 'Arithmetic Progressions', topics: ['nth term', 'Sum of n terms'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-6', name: 'Triangles', topics: ['Similarity', 'BPT'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-7', name: 'Coordinate Geometry', topics: ['Distance formula', 'Section formula'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-8', name: 'Introduction to Trigonometry', topics: ['Trigonometric ratios', 'Identities'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-9', name: 'Some Applications of Trigonometry', topics: ['Heights and distances'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-10', name: 'Circles', topics: ['Tangents to a circle'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-11', name: 'Areas Related to Circles', topics: ['Sector and segment'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-12', name: 'Surface Areas and Volumes', topics: ['Combination of solids'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-13', name: 'Statistics', topics: ['Mean, median, mode of grouped data'], textbook: 'NCERT Class 10 Maths', status: 'Verified' },
+            { id: 'c10-m-14', name: 'Probability', topics: ['Theoretical probability'], textbook: 'NCERT Class 10 Maths', status: 'Verified' }
+          ],
+          Science: [
+            { id: 'c10-s-1', name: 'Chemical Reactions and Equations', topics: ['Balancing equations', 'Types of reactions'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-2', name: 'Acids, Bases and Salts', topics: ['pH scale', 'Salts'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-3', name: 'Metals and Non-metals', topics: ['Reactivity series', 'Metallurgy'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-4', name: 'Carbon and its Compounds', topics: ['Covalent bonding', 'Homologous series'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-5', name: 'Life Processes', topics: ['Nutrition', 'Respiration', 'Transportation'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-6', name: 'Control and Coordination', topics: ['Nervous system', 'Hormones'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-7', name: 'How do Organisms Reproduce?', topics: ['Asexual & sexual reproduction'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-8', name: 'Heredity', topics: ['Mendel’s laws', 'Sex determination'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-9', name: 'Light – Reflection and Refraction', topics: ['Mirror formula', 'Lens formula', 'Snell’s law'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-10', name: 'The Human Eye and the Colourful World', topics: ['Defects of vision', 'Scattering'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-11', name: 'Electricity', topics: ['Ohm’s law', 'Resistors', 'Electric power'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-12', name: 'Magnetic Effects of Electric Current', topics: ['Field lines', 'Domestic circuits'], textbook: 'NCERT Class 10 Science', status: 'Verified' },
+            { id: 'c10-s-13', name: 'Our Environment', topics: ['Ecosystem', 'Ozone layer'], textbook: 'NCERT Class 10 Science', status: 'Verified' }
+          ],
+          'Social Science': [{ id: 'c10-ss-1', name: 'The Rise of Nationalism in Europe', topics: ['French Revolution', 'Unification of Germany and Italy'], textbook: 'India and the Contemporary World II', status: 'Verified' }],
+          English: [{ id: 'c10-e-1', name: 'A Letter to God', topics: ['Themes of faith', 'Vocabulary'], textbook: 'First Flight', status: 'Verified' }]
+        }
+      },
+      '11': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Physics: [
+            { id: 'c11-p-1', name: 'Units and Measurements', topics: ['SI units', 'Significant figures', 'Dimensional analysis'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-2', name: 'Motion in a Straight Line', topics: ['Kinematics equations', 'Instantaneous velocity'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-3', name: 'Motion in a Plane', topics: ['Vectors', 'Projectile motion', 'Uniform circular motion'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-4', name: 'Laws of Motion', topics: ['Newton’s laws', 'Friction', 'Circular motion'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-5', name: 'Work, Energy and Power', topics: ['Work-energy theorem', 'Collisions', 'Power'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-6', name: 'System of Particles and Rotational Motion', topics: ['Centre of mass', 'Torque', 'Moment of inertia'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-7', name: 'Gravitation', topics: ['Kepler’s laws', 'Escape speed', 'Satellites'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c11-p-8', name: 'Mechanical Properties of Solids', topics: ['Stress and strain', 'Hooke’s law', 'Young’s modulus'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c11-p-9', name: 'Mechanical Properties of Fluids', topics: ['Pascal’s law', 'Bernoulli’s principle', 'Surface tension'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c11-p-10', name: 'Thermal Properties of Matter', topics: ['Thermal expansion', 'Specific heat', 'Calorimetry'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c11-p-11', name: 'Thermodynamics', topics: ['First & second law', 'Isothermal & adiabatic processes'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c11-p-12', name: 'Kinetic Theory', topics: ['Ideal gas law', 'Degrees of freedom', 'Mean free path'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c11-p-13', name: 'Oscillations', topics: ['SHM', 'Simple pendulum', 'Energy in SHM'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c11-p-14', name: 'Waves', topics: ['Transverse & longitudinal waves', 'Standing waves', 'Beats'], textbook: 'NCERT Physics Part II', status: 'Verified' }
+          ],
+          Chemistry: [
+            { id: 'c11-c-1', name: 'Some Basic Concepts of Chemistry', topics: ['Mole concept', 'Stoichiometry'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c11-c-2', name: 'Structure of Atom', topics: ['Bohr model', 'Quantum numbers', 'Orbitals'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c11-c-3', name: 'Classification of Elements and Periodicity in Properties', topics: ['Modern periodic law', 'Ionisation enthalpy', 'Electronegativity'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c11-c-4', name: 'Chemical Bonding and Molecular Structure', topics: ['VSEPR theory', 'Hybridisation', 'Molecular orbital theory'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c11-c-5', name: 'Chemical Thermodynamics', topics: ['First law', 'Enthalpy', 'Entropy', 'Gibbs energy'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c11-c-6', name: 'Equilibrium', topics: ['Kc and Kp', 'Le Chatelier’s principle', 'pH & buffers'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c11-c-7', name: 'Redox Reactions', topics: ['Oxidation number', 'Balancing redox equations'], textbook: 'NCERT Chemistry Part II', status: 'Verified' },
+            { id: 'c11-c-8', name: 'Organic Chemistry: Some Basic Principles and Techniques', topics: ['IUPAC nomenclature', 'Isomerism', 'Electronic effects'], textbook: 'NCERT Chemistry Part II', status: 'Verified' },
+            { id: 'c11-c-9', name: 'Hydrocarbons', topics: ['Alkanes', 'Alkenes', 'Alkynes', 'Aromatic hydrocarbons'], textbook: 'NCERT Chemistry Part II', status: 'Verified' }
+          ],
+          Mathematics: [
+            { id: 'c11-m-1', name: 'Sets', topics: ['Subsets', 'Venn diagrams', 'Operations on sets'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-2', name: 'Relations and Functions', topics: ['Cartesian products', 'Domain and range'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-3', name: 'Trigonometric Functions', topics: ['Radian measure', 'Sum and difference identities'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-4', name: 'Complex Numbers and Quadratic Equations', topics: ['Argand plane', 'Modulus and conjugate'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-5', name: 'Linear Inequalities', topics: ['Algebraic solutions', 'Number line representation'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-6', name: 'Permutations and Combinations', topics: ['Fundamental counting principle', 'Factorials'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-7', name: 'Binomial Theorem', topics: ['Positive integral indices', 'General expansion'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-8', name: 'Sequences and Series', topics: ['GP', 'AM-GM relationship'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-9', name: 'Straight Lines', topics: ['Slope', 'Various forms of line equations'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-10', name: 'Conic Sections', topics: ['Circle', 'Parabola', 'Ellipse', 'Hyperbola'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-11', name: 'Introduction to Three Dimensional Geometry', topics: ['Coordinates in space', 'Distance formula'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-12', name: 'Limits and Derivatives', topics: ['Evaluation of limits', 'First principle'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-13', name: 'Statistics', topics: ['Mean deviation', 'Variance and standard deviation'], textbook: 'NCERT Class 11 Maths', status: 'Verified' },
+            { id: 'c11-m-14', name: 'Probability', topics: ['Events', 'Axiomatic approach'], textbook: 'NCERT Class 11 Maths', status: 'Verified' }
+          ],
+          Biology: [
+            { id: 'c11-b-1', name: 'The Living World', topics: ['Biodiversity', 'Taxonomic categories'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-2', name: 'Biological Classification', topics: ['Five kingdom classification', 'Viruses'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-3', name: 'Plant Kingdom', topics: ['Algae', 'Bryophytes', 'Pteridophytes', 'Gymnosperms'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-4', name: 'Animal Kingdom', topics: ['Basis of classification', 'Phyla'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-5', name: 'Morphology of Flowering Plants', topics: ['Root, stem, leaf, flower, fruit'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-6', name: 'Anatomy of Flowering Plants', topics: ['Tissue systems', 'Dicot & monocot anatomy'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-7', name: 'Structural Organisation in Animals', topics: ['Organ systems', 'Frog anatomy'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-8', name: 'Cell: The Unit of Life', topics: ['Prokaryotic vs eukaryotic cells', 'Fluid mosaic model', 'Organelles'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-9', name: 'Biomolecules', topics: ['Proteins', 'Carbohydrates', 'Lipids', 'Enzymes'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-10', name: 'Cell Cycle and Cell Division', topics: ['Mitosis', 'Meiosis'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-11', name: 'Photosynthesis in Higher Plants', topics: ['Light reaction', 'Calvin cycle', 'C4 pathway'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-12', name: 'Respiration in Plants', topics: ['Glycolysis', 'Krebs cycle', 'ETS'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-13', name: 'Plant Growth and Development', topics: ['Growth phases', 'Plant hormones'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-14', name: 'Breathing and Exchange of Gases', topics: ['Respiratory organs', 'Gas transport'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-15', name: 'Body Fluids and Circulation', topics: ['Blood groups', 'Cardiac cycle', 'ECG'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-16', name: 'Excretory Products and their Elimination', topics: ['Nephron', 'Urine formation'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-17', name: 'Locomotion and Movement', topics: ['Muscle contraction', 'Skeletal system'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-18', name: 'Neural Control and Coordination', topics: ['Neuron', 'Nerve impulse', 'Brain'], textbook: 'NCERT Class 11 Biology', status: 'Verified' },
+            { id: 'c11-b-19', name: 'Chemical Coordination and Integration', topics: ['Endocrine glands', 'Hormones'], textbook: 'NCERT Class 11 Biology', status: 'Verified' }
+          ],
+          Accountancy: [{ id: 'c11-acc-1', name: 'Introduction to Accounting', topics: ['Accounting principles', 'Double entry system'], textbook: 'Financial Accounting I', status: 'Verified' }],
+          'Business Studies': [{ id: 'c11-bs-1', name: 'Business, Trade and Commerce', topics: ['Nature of business', 'Business risks'], textbook: 'NCERT Business Studies', status: 'Verified' }],
+          Economics: [{ id: 'c11-eco-1', name: 'Introduction to Microeconomics', topics: ['Central problems of economy', 'PPF'], textbook: 'Microeconomics', status: 'Verified' }],
+          History: [{ id: 'c11-his-1', name: 'Writing and City Life', topics: ['Mesopotamia', 'Urbanism'], textbook: 'Themes in World History', status: 'Verified' }],
+          'Political Science': [{ id: 'c11-pol-1', name: 'Constitution: Why and How?', topics: ['Making of the Indian Constitution'], textbook: 'Indian Constitution at Work', status: 'Verified' }],
+          Geography: [{ id: 'c11-geo-1', name: 'Geography as a Discipline', topics: ['Physical vs human geography'], textbook: 'Fundamentals of Physical Geography', status: 'Verified' }],
+          English: [{ id: 'c11-eng-1', name: 'The Portrait of a Lady', topics: ['Character sketch', 'Reading comprehension'], textbook: 'Hornbill', status: 'Verified' }]
+        }
+      },
+      '12': {
+        board: 'NCERT / CBSE', academicYear: '2026-27',
+        subjects: {
+          Physics: [
+            { id: 'c12-p-1', name: 'Electric Charges and Fields', topics: ['Coulomb’s law', 'Electric dipole', 'Gauss’s law'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-2', name: 'Electrostatic Potential and Capacitance', topics: ['Equipotential surfaces', 'Capacitors', 'Dielectrics'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-3', name: 'Current Electricity', topics: ['Ohm’s law', 'Kirchhoff’s rules', 'Wheatstone bridge'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-4', name: 'Moving Charges and Magnetism', topics: ['Biot-Savart law', 'Ampere’s law', 'Lorentz force'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-5', name: 'Magnetism and Matter', topics: ['Magnetic dipole', 'Magnetic properties of materials'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-6', name: 'Electromagnetic Induction', topics: ['Faraday’s law', 'Lenz’s law', 'Inductance'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-7', name: 'Alternating Current', topics: ['LCR series circuit', 'Resonance', 'Transformer'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-8', name: 'Electromagnetic Waves', topics: ['Displacement current', 'EM spectrum'], textbook: 'NCERT Physics Part I', status: 'Verified' },
+            { id: 'c12-p-9', name: 'Ray Optics and Optical Instruments', topics: ['Spherical mirrors', 'Lenses', 'Microscope & telescope'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c12-p-10', name: 'Wave Optics', topics: ['Huygens principle', 'Interference', 'Diffraction'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c12-p-11', name: 'Dual Nature of Radiation and Matter', topics: ['Photoelectric effect', 'de Broglie wavelength'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c12-p-12', name: 'Atoms', topics: ['Rutherford & Bohr models', 'Hydrogen spectrum'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c12-p-13', name: 'Nuclei', topics: ['Mass-energy relation', 'Binding energy', 'Fission & fusion'], textbook: 'NCERT Physics Part II', status: 'Verified' },
+            { id: 'c12-p-14', name: 'Semiconductor Electronics: Materials, Devices and Simple Circuits', topics: ['p-n junction diode', 'Rectifiers'], textbook: 'NCERT Physics Part II', status: 'Verified' }
+          ],
+          Chemistry: [
+            { id: 'c12-c-1', name: 'Solutions', topics: ['Concentration terms', 'Raoult’s law', 'Colligative properties'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c12-c-2', name: 'Electrochemistry', topics: ['Nernst equation', 'Conductance', 'Batteries'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c12-c-3', name: 'Chemical Kinetics', topics: ['Rate of reaction', 'Order and molecularity', 'Arrhenius equation'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c12-c-4', name: 'The d- and f-Block Elements', topics: ['Transition elements', 'Lanthanoids', 'Actinoids'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c12-c-5', name: 'Coordination Compounds', topics: ['Werner’s theory', 'VBT', 'CFT'], textbook: 'NCERT Chemistry Part I', status: 'Verified' },
+            { id: 'c12-c-6', name: 'Haloalkanes and Haloarenes', topics: ['SN1 and SN2 mechanisms', 'Polyhalogen compounds'], textbook: 'NCERT Chemistry Part II', status: 'Verified' },
+            { id: 'c12-c-7', name: 'Alcohols, Phenols and Ethers', topics: ['Preparation', 'Chemical reactions'], textbook: 'NCERT Chemistry Part II', status: 'Verified' },
+            { id: 'c12-c-8', name: 'Aldehydes, Ketones and Carboxylic Acids', topics: ['Nucleophilic addition', 'Aldol & Cannizzaro'], textbook: 'NCERT Chemistry Part II', status: 'Verified' },
+            { id: 'c12-c-9', name: 'Amines', topics: ['Basic character', 'Diazonium salts'], textbook: 'NCERT Chemistry Part II', status: 'Verified' },
+            { id: 'c12-c-10', name: 'Biomolecules', topics: ['Carbohydrates', 'Proteins', 'Nucleic acids', 'Vitamins'], textbook: 'NCERT Chemistry Part II', status: 'Verified' }
+          ],
+          Mathematics: [
+            { id: 'c12-m-1', name: 'Relations and Functions', topics: ['Types of relations', 'One-one and onto functions'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-2', name: 'Inverse Trigonometric Functions', topics: ['Principal value branches', 'Properties'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-3', name: 'Matrices', topics: ['Matrix operations', 'Symmetric matrices'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-4', name: 'Determinants', topics: ['Properties', 'Adjoint and inverse'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-5', name: 'Continuity and Differentiability', topics: ['Chain rule', 'Logarithmic differentiation'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-6', name: 'Application of Derivatives', topics: ['Rate of change', 'Maxima and minima'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-7', name: 'Integrals', topics: ['Indefinite & definite integrals', 'Substitution'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-8', name: 'Application of Integrals', topics: ['Area under simple curves'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-9', name: 'Differential Equations', topics: ['Order & degree', 'Variable separable'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-10', name: 'Vector Algebra', topics: ['Dot product', 'Cross product'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-11', name: 'Three Dimensional Geometry', topics: ['Direction cosines', 'Shortest distance'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-12', name: 'Linear Programming', topics: ['Graphical method', 'Feasible region'], textbook: 'NCERT Class 12 Maths', status: 'Verified' },
+            { id: 'c12-m-13', name: 'Probability', topics: ['Conditional probability', 'Bayes’ theorem'], textbook: 'NCERT Class 12 Maths', status: 'Verified' }
+          ],
+          Biology: [
+            { id: 'c12-b-1', name: 'Sexual Reproduction in Flowering Plants', topics: ['Pollination', 'Double fertilisation'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-2', name: 'Human Reproduction', topics: ['Gametogenesis', 'Menstrual cycle', 'Embryonic development'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-3', name: 'Reproductive Health', topics: ['Contraception', 'ART'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-4', name: 'Principles of Inheritance and Variation', topics: ['Mendel’s laws', 'Chromosomal disorders'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-5', name: 'Molecular Basis of Inheritance', topics: ['DNA structure', 'Replication', 'Transcription'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-6', name: 'Evolution', topics: ['Darwinism', 'Hardy-Weinberg principle'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-7', name: 'Human Health and Disease', topics: ['Immunity', 'AIDS', 'Cancer'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-8', name: 'Microbes in Human Welfare', topics: ['Fermentation', 'Biogas', 'Biocontrol'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-9', name: 'Biotechnology: Principles and Processes', topics: ['Recombinant DNA', 'PCR'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-10', name: 'Biotechnology and its Applications', topics: ['Bt cotton', 'Gene therapy'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-11', name: 'Organisms and Populations', topics: ['Adaptations', 'Population interactions'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-12', name: 'Ecosystem', topics: ['Productivity', 'Energy flow'], textbook: 'NCERT Class 12 Biology', status: 'Verified' },
+            { id: 'c12-b-13', name: 'Biodiversity and Conservation', topics: ['Hotspots', 'In-situ & ex-situ conservation'], textbook: 'NCERT Class 12 Biology', status: 'Verified' }
+          ],
+          Accountancy: [{ id: 'c12-acc-1', name: 'Accounting for Partnership: Basic Concepts', topics: ['Profit and loss appropriation', 'Capital accounts'], textbook: 'Accountancy Part I', status: 'Verified' }],
+          'Business Studies': [{ id: 'c12-bs-1', name: 'Nature and Significance of Management', topics: ['Objectives', 'Levels of management'], textbook: 'Business Studies Part I', status: 'Verified' }],
+          Economics: [{ id: 'c12-eco-1', name: 'National Income Accounting', topics: ['GDP', 'Value added method', 'Income method'], textbook: 'Macroeconomics', status: 'Verified' }],
+          History: [{ id: 'c12-his-1', name: 'Bricks, Beads and Bones', topics: ['Harappan Civilisation', 'Archaeology'], textbook: 'Themes in Indian History I', status: 'Verified' }],
+          'Political Science': [{ id: 'c12-pol-1', name: 'The End of Bipolarity', topics: ['Disintegration of USSR', 'Shock therapy'], textbook: 'Contemporary World Politics', status: 'Verified' }],
+          Geography: [{ id: 'c12-geo-1', name: 'Human Geography Nature and Scope', topics: ['Environmental determinism', 'Possibilism'], textbook: 'Fundamentals of Human Geography', status: 'Verified' }],
+          English: [{ id: 'c12-eng-1', name: 'The Last Lesson', topics: ['Linguistic chauvinism', 'Comprehension'], textbook: 'Flamingo', status: 'Verified' }]
+        }
+      }
+    };
+
+    function getChapterLectures(cls, subject, chapterName) {
+      const baseQuery = `NCERT Class ${cls} ${subject} ${chapterName}`;
+      const mkSearch = (suffix) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${baseQuery} ${suffix}`)}`;
+      return [
+        { id: 'lec-1', title: 'One-Shot Rapid Revision', type: 'One-Shot', durationMinutes: 55, durationDisplay: 'Under 1 hr (typical)', youtubeUrl: mkSearch('one shot'), verified: false, source: 'YouTube Search' },
+        { id: 'lec-2', title: 'Complete NCERT Chapter Lecture', type: 'Detailed', durationMinutes: 110, durationDisplay: '1 hr 50 min (typical)', youtubeUrl: mkSearch('full chapter'), verified: false, source: 'YouTube Search' },
+        { id: 'lec-3', title: 'Important Questions & PYQs', type: 'PYQs', durationMinutes: 75, durationDisplay: '1 hr 15 min (typical)', youtubeUrl: mkSearch('important questions PYQ'), verified: false, source: 'YouTube Search' },
+        { id: 'lec-4', title: 'Deep-Dive Concept Marathon', type: 'Marathon', durationMinutes: 210, durationDisplay: '3 hrs 30 min (typical)', youtubeUrl: mkSearch('marathon detailed'), verified: false, source: 'YouTube Search' }
+      ];
+    }
+
+    function getChapterNotes(cls, subject, chapterName, textbook) {
+      const q = encodeURIComponent(`NCERT Class ${cls} ${subject} ${chapterName} notes PDF`);
+      return [
+        { id: `note-ncert-${cls}-${subject}-${chapterName}`, title: `Official NCERT Textbook Portal — ${textbook || `Class ${cls} ${subject}`}`, format: 'Official Portal', source: 'NCERT (ncert.nic.in)', url: 'https://ncert.nic.in/textbook.php', verificationStatus: 'Verified' },
+        { id: `note-rev-${cls}-${subject}-${chapterName}`, title: `${chapterName} — Detailed Revision Notes & Summaries`, format: 'Search Resource', source: 'Web / Educational Publishers', url: `https://www.google.com/search?q=${q}`, verificationStatus: 'Needs verification' },
+        { id: `note-form-${cls}-${subject}-${chapterName}`, title: `${chapterName} — Formula Sheet & Key Definitions`, format: 'Search Resource', source: 'Web / Educational Publishers', url: `https://www.google.com/search?q=${encodeURIComponent(`NCERT Class ${cls} ${subject} ${chapterName} formula sheet mind map`)}`, verificationStatus: 'Needs verification' }
+      ];
+    }
+
+    function getChapterPYQs(cls, subject, chapterName) {
+      const isBoardClass = cls === '10' || cls === '12';
+      const items = [
+        {
+          id: `pyq-cbse-${cls}-${subject}-${chapterName}`,
+          title: isBoardClass ? `CBSE Class ${cls} ${subject} — Official Sample Papers & Marking Schemes` : `CBSE Academic Curriculum & Reference Portal (Class ${cls})`,
+          exam: 'CBSE', year: 'Latest',
+          resourceType: isBoardClass ? 'Official Board Papers' : 'Curriculum Portal',
+          source: 'CBSE Academic (cbseacademic.nic.in)',
+          url: isBoardClass ? 'https://cbseacademic.nic.in/SQP_CLASSX_2024-25.html'.replace('CLASSX', cls === '12' ? 'CLASSXII' : 'CLASSX') : 'https://cbseacademic.nic.in/',
+          verificationStatus: 'Verified'
+        },
+        {
+          id: `pyq-chap-${cls}-${subject}-${chapterName}`,
+          title: `${chapterName} — Chapter-wise Important Questions & PYQs`,
+          exam: isBoardClass ? 'CBSE Board' : `Class ${cls} Exam`, year: 'Multi-year',
+          resourceType: 'Chapter-wise PYQ Search', source: 'Educational Search',
+          url: `https://www.google.com/search?q=${encodeURIComponent(`NCERT Class ${cls} ${subject} "${chapterName}" previous year questions with solutions`)}`,
+          verificationStatus: 'Needs verification'
+        }
+      ];
+      if (cls === '11' || cls === '12') {
+        if (subject === 'Physics' || subject === 'Chemistry' || subject === 'Mathematics') {
+          items.push({ id: `pyq-jee-${cls}-${subject}-${chapterName}`, title: `${chapterName} — JEE Main Chapter-wise PYQs`, exam: 'JEE Main', year: 'Multi-year', resourceType: 'Competitive PYQ Search', source: 'Educational Search', url: `https://www.google.com/search?q=${encodeURIComponent(`JEE Main PYQ "${chapterName}" Class ${cls} ${subject} solutions`)}`, verificationStatus: 'Needs verification' });
+        }
+        if (subject === 'Physics' || subject === 'Chemistry' || subject === 'Biology') {
+          items.push({ id: `pyq-neet-${cls}-${subject}-${chapterName}`, title: `${chapterName} — NEET Chapter-wise PYQs`, exam: 'NEET', year: 'Multi-year', resourceType: 'Competitive PYQ Search', source: 'Educational Search', url: `https://www.google.com/search?q=${encodeURIComponent(`NEET PYQ "${chapterName}" Class ${cls} ${subject} solutions`)}`, verificationStatus: 'Needs verification' });
+        }
+      }
+      return items;
+    }
+
+    const DURATION_FILTERS = [
+      { label: 'All Durations', value: null },
+      { label: 'Under 1 hr', value: 60 },
+      { label: 'Under 2 hrs', value: 120 },
+      { label: 'Under 3 hrs', value: 180 },
+      { label: 'Under 5 hrs', value: 300 },
+      { label: 'Under 10 hrs', value: 600 }
+    ];
+
+    function MarkdownText({ text }) {
+      const lines = useMemo(() => (text || '').split('\n'), [text]);
+      const renderInline = (line) => {
+        const parts = line.split(/(\*\*.*?\*\*|`[^`]+`)/g);
+        return parts.map((part, i) => {
+          if (part.startsWith('**') && part.endsWith('**')) return <strong key={i} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
+          if (part.startsWith('`') && part.endsWith('`')) return <code key={i} className="px-1.5 py-0.5 rounded bg-slate-800/80 text-violet-300 font-mono text-[0.85em]">{part.slice(1, -1)}</code>;
+          return <span key={i}>{part}</span>;
+        });
+      };
+      return (
+        <div className="space-y-2 leading-relaxed text-[14.5px]">
+          {lines.map((raw, idx) => {
+            const line = raw.trim();
+            if (!line) return <div key={idx} className="h-1" />;
+            if (line.startsWith('### ')) return <h4 key={idx} className="text-sm font-semibold text-violet-300 pt-1">{renderInline(line.slice(4))}</h4>;
+            if (line.startsWith('## ')) return <h3 key={idx} className="text-base font-semibold text-white pt-1">{renderInline(line.slice(3))}</h3>;
+            if (line.startsWith('# ')) return <h2 key={idx} className="text-lg font-bold text-white pt-1">{renderInline(line.slice(2))}</h2>;
+            if (/^[-*]\s+/.test(line)) return <div key={idx} className="flex items-start gap-2 pl-1"><span className="mt-2 w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" /><span>{renderInline(line.replace(/^[-*]\s+/, ''))}</span></div>;
+            if (/^\d+\.\s+/.test(line)) {
+              const match = line.match(/^(\d+\.)\s+(.*)$/);
+              return <div key={idx} className="flex items-start gap-2 pl-1"><span className="text-violet-400 font-medium shrink-0">{match[1]}</span><span>{renderInline(match[2])}</span></div>;
+            }
+            return <p key={idx}>{renderInline(raw)}</p>;
+          })}
+        </div>
+      );
+    }
+
+    function formatMinutes(mins) {
+      if (mins < 60) return `${mins}m`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    }
+
+    function formatSeconds(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function App() {
+      const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('av_theme') !== 'light'; } catch { return true; } });
+      const [selectedClass, setSelectedClass] = useState(() => { try { return localStorage.getItem('av_class') || '11'; } catch { return '11'; } });
+      const [selectedStream, setSelectedStream] = useState(() => { try { return localStorage.getItem('av_stream') || 'PCM'; } catch { return 'PCM'; } });
+      const [customSubjects, setCustomSubjects] = useState(() => { try { const s = localStorage.getItem('av_custom_subjects'); return s ? JSON.parse(s) : []; } catch { return []; } });
+      const [studentName, setStudentName] = useState(() => { try { return localStorage.getItem('av_name') || 'Akshay'; } catch { return 'Akshay'; } });
+      const [examGoal, setExamGoal] = useState(() => { try { return localStorage.getItem('av_goal') || 'CBSE Boards + Concept Mastery'; } catch { return 'CBSE Boards + Concept Mastery'; } });
+
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [toast, setToast] = useState(null);
+      const showToast = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(null), 2800); }, []);
+
+      const isSenior = selectedClass === '11' || selectedClass === '12';
+      const availableSubjects = useMemo(() => {
+        const classData = CURRICULUM[selectedClass];
+        if (!classData) return [];
+        const allClassSubjects = Object.keys(classData.subjects);
+        if (!isSenior) return allClassSubjects;
+        if (selectedStream === 'Custom') {
+          const valid = customSubjects.filter((s) => allClassSubjects.includes(s));
+          return valid.length > 0 ? valid : allClassSubjects;
+        }
+        return (STREAMS[selectedStream] || []).filter((s) => allClassSubjects.includes(s));
+      }, [selectedClass, selectedStream, customSubjects, isSenior]);
+
+      const [selectedSubject, setSelectedSubject] = useState('');
+      const [selectedChapterId, setSelectedChapterId] = useState('');
+      const [chapterSearch, setChapterSearch] = useState('');
+      const [chapterResourceTab, setChapterResourceTab] = useState('overview');
+      const [maxDuration, setMaxDuration] = useState(null);
+
+      useEffect(() => {
+        if (!availableSubjects.includes(selectedSubject)) {
+          setSelectedSubject(availableSubjects[0] || '');
+          setSelectedChapterId('');
+        }
+      }, [availableSubjects, selectedSubject]);
+
+      const currentChapters = useMemo(() => (CURRICULUM[selectedClass]?.subjects[selectedSubject] || []), [selectedClass, selectedSubject]);
+      const activeChapter = useMemo(() => currentChapters.find((c) => c.id === selectedChapterId) || currentChapters[0] || null, [currentChapters, selectedChapterId]);
+      const visibleChapters = useMemo(() => {
+        const q = chapterSearch.trim().toLowerCase();
+        return q ? currentChapters.filter((c) => c.name.toLowerCase().includes(q)) : currentChapters;
+      }, [currentChapters, chapterSearch]);
+
+      const chapterLectures = useMemo(() => activeChapter ? getChapterLectures(selectedClass, selectedSubject, activeChapter.name) : [], [selectedClass, selectedSubject, activeChapter]);
+      const filteredLectures = useMemo(() => !maxDuration ? chapterLectures : chapterLectures.filter((v) => typeof v.durationMinutes === 'number' && v.durationMinutes <= maxDuration), [chapterLectures, maxDuration]);
+      const chapterNotes = useMemo(() => activeChapter ? getChapterNotes(selectedClass, selectedSubject, activeChapter.name, activeChapter.textbook) : [], [selectedClass, selectedSubject, activeChapter]);
+      const chapterPYQs = useMemo(() => activeChapter ? getChapterPYQs(selectedClass, selectedSubject, activeChapter.name) : [], [selectedClass, selectedSubject, activeChapter]);
+
+      const [sessions, setSessions] = useState(() => { try { const s = localStorage.getItem('av_sessions'); return s ? JSON.parse(s) : []; } catch { return []; } });
+      const [completedChapters, setCompletedChapters] = useState(() => { try { const s = localStorage.getItem('av_completed_chapters'); return s ? JSON.parse(s) : []; } catch { return []; } });
+      const [bookmarks, setBookmarks] = useState(() => { try { const s = localStorage.getItem('av_bookmarks'); return s ? JSON.parse(s) : []; } catch { return []; } });
+      const [goals, setGoals] = useState(() => { try { const s = localStorage.getItem('av_goals'); return s ? JSON.parse(s) : []; } catch { return []; } });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem('av_theme', darkMode ? 'dark' : 'light');
+          localStorage.setItem('av_class', selectedClass);
+          localStorage.setItem('av_stream', selectedStream);
+          localStorage.setItem('av_custom_subjects', JSON.stringify(customSubjects));
+          localStorage.setItem('av_name', studentName);
+          localStorage.setItem('av_goal', examGoal);
+          localStorage.setItem('av_sessions', JSON.stringify(sessions));
+          localStorage.setItem('av_completed_chapters', JSON.stringify(completedChapters));
+          localStorage.setItem('av_bookmarks', JSON.stringify(bookmarks));
+          localStorage.setItem('av_goals', JSON.stringify(goals));
+        } catch {}
+      }, [darkMode, selectedClass, selectedStream, customSubjects, studentName, examGoal, sessions, completedChapters, bookmarks, goals]);
+
+      const [timerMode, setTimerMode] = useState('pomodoro');
+      const [timerDurationMin, setTimerDurationMin] = useState(25);
+      const [timerRunning, setTimerRunning] = useState(false);
+      const [timerSecondsLeft, setTimerSecondsLeft] = useState(25 * 60);
+      const [stopwatchSeconds, setStopwatchSeconds] = useState(0);
+      const [timerTargetTs, setTimerTargetTs] = useState(null);
+      const [timerStartTs, setTimerStartTs] = useState(null);
+      const [timerNote, setTimerNote] = useState('');
+
+      useEffect(() => {
+        if (!timerRunning) return;
+        const id = setInterval(() => {
+          const now = Date.now();
+          if (timerMode === 'stopwatch') {
+            setStopwatchSeconds(Math.floor((now - timerStartTs) / 1000));
+          } else {
+            const left = Math.max(0, Math.round((timerTargetTs - now) / 1000));
+            setTimerSecondsLeft(left);
+            if (left === 0) {
+              setTimerRunning(false);
+              setSessions((prev) => [{ id: `s-${Date.now()}`, date: new Date().toISOString(), subject: selectedSubject || 'General', chapter: activeChapter?.name || 'Focus Session', durationMinutes: timerDurationMin, note: timerNote }, ...prev]);
+              showToast(`Focus session complete! Logged ${timerDurationMin} min.`);
+            }
+          }
+        }, 500);
+        return () => clearInterval(id);
+      }, [timerRunning, timerMode, timerTargetTs, timerStartTs, timerDurationMin, selectedSubject, activeChapter, timerNote, showToast]);
+
+      const startTimer = () => {
+        const now = Date.now();
+        if (timerMode === 'stopwatch') setTimerStartTs(now - stopwatchSeconds * 1000);
+        else { const secs = timerSecondsLeft > 0 ? timerSecondsLeft : timerDurationMin * 60; setTimerSecondsLeft(secs); setTimerTargetTs(now + secs * 1000); }
+        setTimerRunning(true);
+      };
+      const pauseTimer = () => setTimerRunning(false);
+      const resetTimer = () => { setTimerRunning(false); setTimerSecondsLeft(timerDurationMin * 60); setStopwatchSeconds(0); };
+      const logStopwatchSession = () => {
+        const mins = Math.max(1, Math.round(stopwatchSeconds / 60));
+        setSessions((prev) => [{ id: `s-${Date.now()}`, date: new Date().toISOString(), subject: selectedSubject || 'General', chapter: activeChapter?.name || 'Stopwatch Study', durationMinutes: mins, note: timerNote }, ...prev]);
+        setTimerRunning(false); setStopwatchSeconds(0); showToast(`Logged ${mins} min stopwatch session.`);
+      };
+
+      const [aviMode, setAviMode] = useState('study');
+      const [aviInput, setAviInput] = useState('');
+      const [aviLoading, setAviLoading] = useState(false);
+      const [conversations, setConversations] = useState(() => { try { const s = localStorage.getItem('av_chats'); return s ? JSON.parse(s) : []; } catch { return []; } });
+      const [activeChatId, setActiveChatId] = useState(null);
+      const chatEndRef = useRef(null);
+      useEffect(() => { try { localStorage.setItem('av_chats', JSON.stringify(conversations)); } catch {} }, [conversations]);
+      const activeChat = conversations.find((c) => c.id === activeChatId) || null;
+      const messages = activeChat ? activeChat.messages : [];
+      useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length, aviLoading]);
+
+      const sendToAvi = async (customText) => {
+        const prompt = (customText ?? aviInput).trim();
+        if (!prompt || aviLoading) return;
+        setAviInput('');
+        let chatId = activeChatId;
+        const userMsg = { id: `m-${Date.now()}`, role: 'user', text: prompt };
+        if (!chatId) {
+          chatId = `chat-${Date.now()}`;
+          setConversations((prev) => [{ id: chatId, title: prompt.slice(0, 36), updatedAt: Date.now(), messages: [userMsg] }, ...prev]);
+          setActiveChatId(chatId);
+        } else {
+          setConversations((prev) => prev.map((c) => (c.id === chatId ? { ...c, updatedAt: Date.now(), messages: [...c.messages, userMsg] } : c)));
+        }
+        setAviLoading(true);
+        try {
+          const studyContext = aviMode === 'study' ? `Student context: Board=NCERT/CBSE, Class=${selectedClass}${isSenior ? `, Stream=${selectedStream}` : ''}, Subject=${selectedSubject || 'General'}, Chapter=${activeChapter?.name || 'None'}, Goal=${examGoal}.` : 'Mode: General AI Assistant.';
+          const systemInstruction = `You are AVI, the friendly, intelligent, natural AI companion inside AKSHAYVERSE.\nTagline: AVI — YOUR AI. YOUR UNIVERSE.\n${studyContext}`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], systemInstruction: { parts: [{ text: systemInstruction }] } })
+          });
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "I couldn't generate a response right now. Note: Standalone HTML on GitHub Pages requires a secure backend proxy for live Gemini API calls.";
+          setConversations((prev) => prev.map((c) => (c.id === chatId ? { ...c, messages: [...c.messages, { id: `m-${Date.now() + 1}`, role: 'assistant', text: reply }] } : c)));
+        } catch {
+          setConversations((prev) => prev.map((c) => (c.id === chatId ? { ...c, messages: [...c.messages, { id: `m-${Date.now() + 1}`, role: 'assistant', text: 'I had trouble reaching the AI service. Connect a secure backend endpoint to enable live AVI responses.' }] } : c)));
+        } finally { setAviLoading(false); }
+      };
+
+      const stats = useMemo(() => {
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const weekAgo = now.getTime() - 7 * 86400000;
+        const monthAgo = now.getTime() - 30 * 86400000;
+        let todayMin = 0, weekMin = 0, monthMin = 0;
+        const bySubject = {};
+        sessions.forEach((s) => {
+          const t = new Date(s.date).getTime();
+          const m = Number(s.durationMinutes) || 0;
+          if (t >= startOfToday) todayMin += m;
+          if (t >= weekAgo) weekMin += m;
+          if (t >= monthAgo) monthMin += m;
+          bySubject[s.subject] = (bySubject[s.subject] || 0) + m;
+        });
+        const subjectChart = Object.entries(bySubject).map(([subject, minutes]) => ({ subject, minutes }));
+        const maxMin = Math.max(1, ...subjectChart.map((x) => x.minutes));
+        return { todayMin, weekMin, monthMin, totalSessions: sessions.length, avgMin: sessions.length ? Math.round(sessions.reduce((a, b) => a + (b.durationMinutes || 0), 0) / sessions.length) : 0, subjectChart, maxMin };
+      }, [sessions]);
+
+      const searchResults = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return [];
+        const results = [];
+        Object.entries(CURRICULUM).forEach(([cls, data]) => {
+          Object.entries(data.subjects).forEach(([sub, chaps]) => {
+            chaps.forEach((ch) => {
+              if (ch.name.toLowerCase().includes(q) || sub.toLowerCase().includes(q) || ch.topics.some((t) => t.toLowerCase().includes(q))) results.push({ cls, sub, ch });
+            });
+          });
+        });
+        return results.slice(0, 8);
+      }, [searchQuery]);
+
+      const toggleBookmark = (item) => {
+        setBookmarks((prev) => {
+          const exists = prev.some((b) => b.id === item.id);
+          if (exists) { showToast('Removed from My Library'); return prev.filter((b) => b.id !== item.id); }
+          showToast('Saved to My Library');
+          return [{ ...item, savedAt: new Date().toISOString() }, ...prev];
+        });
+      };
+      const toggleChapterComplete = (chId) => setCompletedChapters((prev) => (prev.includes(chId) ? prev.filter((id) => id !== chId) : [...prev, chId]));
+
+      const [newGoalTitle, setNewGoalTitle] = useState('');
+      const [newGoalType, setNewGoalType] = useState('Daily');
+      const addGoal = () => {
+        if (!newGoalTitle.trim()) return;
+        setGoals((prev) => [{ id: `g-${Date.now()}`, title: newGoalTitle.trim(), type: newGoalType, done: false, createdAt: new Date().toISOString() }, ...prev]);
+        setNewGoalTitle(''); showToast('Goal added');
+      };
+
+      const bgMain = darkMode ? 'bg-[#070b14] text-slate-100' : 'bg-slate-50 text-slate-900';
+      const bgCard = darkMode ? 'bg-slate-900/75 border-slate-800/80' : 'bg-white border-slate-200';
+      const bgSidebar = darkMode ? 'bg-[#0b1120] border-slate-800/80' : 'bg-white border-slate-200';
+      const textMuted = darkMode ? 'text-slate-400' : 'text-slate-500';
+
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'learn', label: 'Learn', icon: BookOpen },
+        { id: 'avi', label: 'AVI', icon: Sparkles },
+        { id: 'focus', label: 'Focus Mode', icon: Timer },
+        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+        { id: 'rooms', label: 'Study Rooms', icon: Users },
+        { id: 'library', label: 'My Library', icon: Bookmark },
+        { id: 'goals', label: 'Goals', icon: Target },
+        { id: 'settings', label: 'Settings', icon: Settings }
+      ];
+
+      return (
+        <div className={`min-h-screen flex ${bgMain} font-sans transition-colors duration-200`}>
+          {toast && (
+            <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-medium shadow-xl flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" />{toast}
+            </div>
+          )}
+          {mobileMenuOpen && <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setMobileMenuOpen(false)} />}
+
+          <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 border-r ${bgSidebar} flex flex-col transition-transform duration-200 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-5 flex items-center justify-between border-b border-slate-800/40">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-violet-900/30">
+                  <span className="text-white font-bold text-sm tracking-tight">AV</span>
+                </div>
+                <div>
+                  <h1 className="font-bold text-[15px] tracking-wider leading-none">AKSHAYVERSE</h1>
+                  <p className={`text-[10px] tracking-widest mt-1 ${textMuted}`}>LEARN. FOCUS. EVOLVE.</p>
+                </div>
+              </div>
+              <button className="lg:hidden p-1.5" onClick={() => setMobileMenuOpen(false)}><X className="w-5 h-5" /></button>
+            </div>
+            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button key={item.id} onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${active ? 'bg-gradient-to-r from-violet-600/25 to-indigo-600/10 text-violet-300 border border-violet-500/30' : `${textMuted} hover:bg-slate-800/40 hover:text-slate-200 border border-transparent`}`}>
+                    {item.id === 'avi' ? <AviAvatar size={20} expression={active ? 'happy' : 'normal'} className="rounded-md" /> : <Icon className={`w-4 h-4 ${active ? 'text-violet-400' : ''}`} />}
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="p-4 border-t border-slate-800/40">
+              <div className={`p-3 rounded-xl border ${bgCard} flex items-center justify-between`}>
+                <div>
+                  <p className="text-xs font-semibold">{studentName}</p>
+                  <p className={`text-[11px] ${textMuted}`}>Class {selectedClass}{isSenior ? ` • ${selectedStream}` : ''}</p>
+                </div>
+                <button onClick={() => setActiveTab('settings')} className={`p-1.5 rounded-lg hover:bg-slate-800/60 ${textMuted}`} title="Settings"><Settings className="w-4 h-4" /></button>
+              </div>
+            </div>
+          </aside>
+
+          <div className="flex-1 flex flex-col min-w-0">
+            <header className={`sticky top-0 z-30 h-16 px-4 lg:px-8 border-b backdrop-blur-md flex items-center justify-between gap-4 ${darkMode ? 'bg-[#070b14]/85 border-slate-800/80' : 'bg-white/85 border-slate-200'}`}>
+              <div className="flex items-center gap-3 flex-1 max-w-xl">
+                <button className="lg:hidden p-2 rounded-lg hover:bg-slate-800/40" onClick={() => setMobileMenuOpen(true)}><Menu className="w-5 h-5" /></button>
+                <div className="relative flex-1">
+                  <Search className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${textMuted}`} />
+                  <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search classes, subjects, chapters, topics..." className={`w-full pl-9 pr-4 py-2 rounded-xl text-sm border outline-none transition ${darkMode ? 'bg-slate-900/90 border-slate-800 focus:border-violet-500 text-slate-100' : 'bg-slate-100 border-slate-200 focus:border-violet-500 text-slate-900'}`} />
+                  {searchResults.length > 0 && (
+                    <div className={`absolute top-full left-0 right-0 mt-2 rounded-xl border shadow-2xl overflow-hidden z-50 ${bgCard}`}>
+                      {searchResults.map((res, idx) => (
+                        <button key={idx} onClick={() => { setSelectedClass(res.cls); setSelectedSubject(res.sub); setSelectedChapterId(res.ch.id); setActiveTab('learn'); setSearchQuery(''); }} className="w-full text-left px-4 py-2.5 text-sm hover:bg-violet-600/15 flex items-center justify-between border-b border-slate-800/30 last:border-0">
+                          <div><p className="font-medium">{res.ch.name}</p><p className={`text-xs ${textMuted}`}>Class {res.cls} • {res.sub}</p></div>
+                          <ChevronRight className="w-4 h-4 text-violet-400" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button onClick={() => setDarkMode((d) => !d)} className={`p-2 rounded-xl border ${bgCard} hover:border-violet-500/40 transition`} title="Toggle theme">
+                {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+              </button>
+            </header>
+
+            <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+              {activeTab === 'dashboard' && (
+                <div className="space-y-6">
+                  <div className={`p-6 rounded-2xl border ${bgCard} bg-gradient-to-r from-indigo-950/60 via-slate-900/80 to-violet-950/50`}>
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-medium tracking-widest text-violet-400 uppercase mb-1">YOUR UNIVERSE. YOUR POTENTIAL. YOUR FUTURE.</p>
+                        <h2 className="text-2xl font-bold">Welcome back, {studentName}</h2>
+                        <p className={`text-sm mt-1 ${textMuted}`}>NCERT / CBSE • Class {selectedClass}{isSenior ? ` • ${selectedStream}` : ''} • {availableSubjects.length} subjects active</p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button onClick={() => setActiveTab('focus')} className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium flex items-center gap-2 transition"><Timer className="w-4 h-4" />Open Focus Mode</button>
+                        <button onClick={() => setActiveTab('avi')} className={`px-4 py-2.5 rounded-xl border ${bgCard} hover:border-violet-500/50 text-sm font-medium flex items-center gap-2 transition`}><Sparkles className="w-4 h-4 text-violet-400" />Ask AVI</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[
+                      { label: "Today's Study", value: formatMinutes(stats.todayMin), sub: 'Recorded sessions', icon: Clock },
+                      { label: 'Weekly Study', value: formatMinutes(stats.weekMin), sub: 'Last 7 days', icon: BarChart3 },
+                      { label: 'Focus Sessions', value: stats.totalSessions, sub: 'Completed total', icon: Timer },
+                      { label: 'Chapters Done', value: completedChapters.length, sub: 'Across curriculum', icon: CheckCircle2 }
+                    ].map((stat, i) => {
+                      const Icon = stat.icon;
+                      return (
+                        <div key={i} className={`p-5 rounded-2xl border ${bgCard}`}>
+                          <div className="flex items-center justify-between mb-3"><span className={`text-xs font-medium ${textMuted}`}>{stat.label}</span><Icon className="w-4 h-4 text-violet-400" /></div>
+                          <p className="text-2xl font-bold">{stat.value}</p>
+                          <p className={`text-xs mt-1 ${textMuted}`}>{stat.sub}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className={`lg:col-span-2 p-6 rounded-2xl border ${bgCard}`}>
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold">Recent Study Activity</h3>
+                        <button onClick={() => setActiveTab('analytics')} className="text-xs text-violet-400 hover:underline">View Analytics</button>
+                      </div>
+                      {sessions.length === 0 ? (
+                        <div className="py-10 text-center space-y-2">
+                          <Clock className={`w-8 h-8 mx-auto ${textMuted}`} />
+                          <p className="text-sm font-medium">No study sessions recorded yet</p>
+                          <p className={`text-xs max-w-sm mx-auto ${textMuted}`}>Head over to Focus Mode to start your first Pomodoro or custom study session. Your real progress will appear here automatically.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {sessions.slice(0, 5).map((s) => (
+                            <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-800/30 border border-slate-800/50">
+                              <div><p className="text-sm font-medium">{s.chapter}</p><p className={`text-xs ${textMuted}`}>{s.subject} • {new Date(s.date).toLocaleDateString()}</p></div>
+                              <span className="text-xs font-semibold text-violet-300 bg-violet-500/15 px-2.5 py-1 rounded-lg">{formatMinutes(s.durationMinutes)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className={`p-6 rounded-2xl border ${bgCard} flex flex-col justify-between`}>
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          <AviAvatar size={46} expression="happy" />
+                          <div><h3 className="font-semibold">AVI Companion</h3><p className="text-[11px] text-violet-400">YOUR AI. YOUR UNIVERSE.</p></div>
+                        </div>
+                        <p className={`text-sm leading-relaxed ${textMuted}`}>Stuck on a concept in Class {selectedClass}? Ask AVI to explain it simply, solve numericals, or quiz you.</p>
+                      </div>
+                      <button onClick={() => setActiveTab('avi')} className="mt-5 w-full py-2.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 border border-violet-500/30 text-sm font-medium flex items-center justify-center gap-2 transition">Start Conversation <ArrowRight className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'learn' && (
+                <div className="space-y-6">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-2xl font-bold">Learning Resource Centre</h2>
+                      <p className={`text-sm ${textMuted}`}>NCERT / CBSE • Academic Year 2026–27 • Strict Class-Specific Curriculum</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className={`px-3 py-2 rounded-xl border text-sm ${bgCard}`}>
+                        {['6', '7', '8', '9', '10', '11', '12'].map((c) => <option key={c} value={c}>Class {c}</option>)}
+                      </select>
+                      {isSenior && (
+                        <select value={selectedStream} onChange={(e) => setSelectedStream(e.target.value)} className={`px-3 py-2 rounded-xl border text-sm ${bgCard}`}>
+                          {Object.keys(STREAMS).map((st) => <option key={st} value={st}>{st}</option>)}
+                          <option value="Custom">Custom</option>
+                        </select>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {availableSubjects.map((sub) => (
+                      <button key={sub} onClick={() => { setSelectedSubject(sub); setSelectedChapterId(''); }} className={`px-4 py-2 rounded-xl text-sm font-medium border transition ${selectedSubject === sub ? 'bg-violet-600 text-white border-violet-500' : `${bgCard} ${textMuted} hover:border-violet-500/40`}`}>{sub}</button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className={`p-4 rounded-2xl border ${bgCard} space-y-2 h-fit`}>
+                      <div className="flex items-center justify-between px-2 pb-1">
+                        <h3 className="text-sm font-semibold">{selectedSubject} Chapters</h3>
+                        <span className={`text-[11px] font-medium ${textMuted}`}>{currentChapters.filter((c) => completedChapters.includes(c.id)).length}/{currentChapters.length} done</span>
+                      </div>
+                      <input type="text" value={chapterSearch} onChange={(e) => setChapterSearch(e.target.value)} placeholder="Filter chapters..." className={`w-full px-3 py-1.5 rounded-xl border text-xs outline-none mb-2 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`} />
+                      {visibleChapters.map((ch) => {
+                        const realIdx = currentChapters.findIndex((x) => x.id === ch.id);
+                        const isActive = activeChapter?.id === ch.id;
+                        const isDone = completedChapters.includes(ch.id);
+                        return (
+                          <button key={ch.id} onClick={() => setSelectedChapterId(ch.id)} className={`w-full text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${isActive ? 'bg-violet-600/20 border-violet-500/40' : 'border-transparent hover:bg-slate-800/40'}`}>
+                            <div><p className="text-xs text-violet-400 font-medium">Chapter {realIdx + 1}</p><p className="text-sm font-medium mt-0.5">{ch.name}</p></div>
+                            {isDone && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-1" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="lg:col-span-2 space-y-6">
+                      {activeChapter && (
+                        <>
+                          <div className={`p-6 rounded-2xl border ${bgCard}`}>
+                            <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                              <div>
+                                <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">{activeChapter.status} • {activeChapter.textbook}</span>
+                                <h3 className="text-xl font-bold mt-2">{activeChapter.name}</h3>
+                              </div>
+                              <div className="flex gap-2">
+                                <button onClick={() => toggleChapterComplete(activeChapter.id)} className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 ${completedChapters.includes(activeChapter.id) ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : `${bgCard}`}`}>
+                                  <CheckCircle2 className="w-3.5 h-3.5" />{completedChapters.includes(activeChapter.id) ? 'Completed' : 'Mark Done'}
+                                </button>
+                                <button onClick={() => toggleBookmark({ id: activeChapter.id, title: activeChapter.name, type: 'Chapter', meta: `Class ${selectedClass} • ${selectedSubject}` })} className={`p-2 rounded-xl border ${bgCard} hover:border-violet-500/40`} title="Save to Library">
+                                  <Bookmark className={`w-4 h-4 ${bookmarks.some((b) => b.id === activeChapter.id) ? 'fill-violet-400 text-violet-400' : ''}`} />
+                                </button>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2 mb-5 pb-3 border-b border-slate-800/50">
+                              {[
+                                { id: 'overview', label: 'Overview' },
+                                { id: 'lectures', label: `Video Lectures (${chapterLectures.length})` },
+                                { id: 'notes', label: `Notes (${chapterNotes.length})` },
+                                { id: 'pyqs', label: `PYQs (${chapterPYQs.length})` }
+                              ].map((t) => (
+                                <button key={t.id} onClick={() => setChapterResourceTab(t.id)} className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition ${chapterResourceTab === t.id ? 'bg-violet-600 text-white border-violet-500' : `${bgCard} ${textMuted} hover:border-violet-500/40`}`}>{t.label}</button>
+                              ))}
+                            </div>
+                            {chapterResourceTab === 'overview' && (
+                              <>
+                                <div className="flex flex-wrap gap-2 mb-5">
+                                  {activeChapter.topics.map((t, i) => <span key={i} className="text-xs px-3 py-1 rounded-lg bg-slate-800/60 text-slate-300">{t}</span>)}
+                                </div>
+                                <button onClick={() => { setAviMode('study'); setActiveTab('avi'); sendToAvi(`Explain the key concepts of "${activeChapter.name}" for Class ${selectedClass} ${selectedSubject} simply.`); }} className="px-4 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-violet-300 text-sm font-medium flex items-center gap-2"><Sparkles className="w-4 h-4" /> Ask AVI to explain this chapter</button>
+                              </>
+                            )}
+                            {chapterResourceTab === 'notes' && (
+                              <div className="space-y-3">
+                                {chapterNotes.map((note) => (
+                                  <div key={note.id} className="p-3.5 rounded-xl bg-slate-800/30 border border-slate-800/60 flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                      <div className="flex items-center gap-2"><p className="text-sm font-medium">{note.title}</p><span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${note.verificationStatus === 'Verified' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}`}>{note.verificationStatus}</span></div>
+                                      <p className={`text-xs mt-0.5 ${textMuted}`}>{note.format} • {note.source}</p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <button onClick={() => toggleBookmark({ id: note.id, title: note.title, type: 'Notes', meta: `Class ${selectedClass} • ${selectedSubject}` })} className={`p-2 rounded-lg border ${bgCard} hover:border-violet-500/40`} title="Save Notes to Library"><Bookmark className={`w-3.5 h-3.5 ${bookmarks.some((b) => b.id === note.id) ? 'fill-violet-400 text-violet-400' : ''}`} /></button>
+                                      <a href={note.url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-violet-300 text-xs font-medium flex items-center gap-1.5">Open Notes <ExternalLink className="w-3 h-3" /></a>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {chapterResourceTab === 'pyqs' && (
+                              <div className="space-y-3">
+                                {chapterPYQs.map((pyq) => (
+                                  <div key={pyq.id} className="p-3.5 rounded-xl bg-slate-800/30 border border-slate-800/60 flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                      <div className="flex items-center gap-2"><p className="text-sm font-medium">{pyq.title}</p><span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${pyq.verificationStatus === 'Verified' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}`}>{pyq.verificationStatus}</span></div>
+                                      <p className={`text-xs mt-0.5 ${textMuted}`}>{pyq.exam} • {pyq.resourceType} • {pyq.source}</p>
+                                    </div>
+                                    <a href={pyq.url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-medium flex items-center gap-1.5">Open Resource <ExternalLink className="w-3 h-3" /></a>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          {(chapterResourceTab === 'overview' || chapterResourceTab === 'lectures') && (
+                            <div className={`p-6 rounded-2xl border ${bgCard} space-y-4`}>
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-center gap-2"><Video className="w-4 h-4 text-violet-400" /><h4 className="font-semibold">Video Lectures</h4></div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {DURATION_FILTERS.map((f) => (
+                                    <button key={f.label} onClick={() => setMaxDuration(f.value)} className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${maxDuration === f.value ? 'bg-violet-600 text-white border-violet-500' : `${bgCard} ${textMuted}`}`}>{f.label}</button>
+                                  ))}
+                                </div>
+                              </div>
+                              {filteredLectures.length === 0 ? (
+                                <div className="py-8 text-center text-sm text-slate-400">No verified lectures under {formatMinutes(maxDuration)}. Try clearing the filter.</div>
+                              ) : (
+                                <div className="space-y-2.5">
+                                  {filteredLectures.map((lec) => (
+                                    <a key={lec.id} href={lec.youtubeUrl} target="_blank" rel="noopener noreferrer" className="p-3.5 rounded-xl bg-slate-800/30 hover:bg-violet-600/10 border border-slate-800/60 hover:border-violet-500/40 flex items-center justify-between gap-3 transition group">
+                                      <div><p className="text-sm font-medium flex items-center gap-1.5 group-hover:text-violet-300">{activeChapter.name}: {lec.title}<ExternalLink className="w-3.5 h-3.5 opacity-70" /></p><p className={`text-xs ${textMuted}`}>{lec.type} • {lec.source} • Click to open on YouTube</p></div>
+                                      <span className="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300">{formatMinutes(lec.durationMinutes)}</span>
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'avi' && (
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 h-[calc(100vh-8rem)]">
+                  <div className={`hidden lg:flex flex-col p-4 rounded-2xl border ${bgCard}`}>
+                    <button onClick={() => setActiveChatId(null)} className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium flex items-center justify-center gap-2 mb-4"><Plus className="w-4 h-4" /> New Chat</button>
+                    <p className={`text-xs font-medium mb-2 ${textMuted}`}>Conversation History</p>
+                    <div className="flex-1 overflow-y-auto space-y-1.5">
+                      {conversations.length === 0 ? <p className={`text-xs ${textMuted} italic`}>No past chats yet.</p> : conversations.map((c) => (
+                        <div key={c.id} className="group flex items-center gap-1">
+                          <button onClick={() => setActiveChatId(c.id)} className={`flex-1 text-left px-3 py-2 rounded-xl text-xs truncate ${activeChatId === c.id ? 'bg-violet-600/20 text-violet-300' : `${textMuted} hover:bg-slate-800/40`}`}>{c.title}</button>
+                          <button onClick={() => { setConversations((prev) => prev.filter((x) => x.id !== c.id)); if (activeChatId === c.id) setActiveChatId(null); }} className="p-1.5 opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className={`lg:col-span-3 flex flex-col rounded-2xl border ${bgCard} overflow-hidden`}>
+                    <div className="px-5 py-3.5 border-b border-slate-800/60 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <AviAvatar size={36} expression={aviLoading ? 'thinking' : 'normal'} />
+                        <div><h3 className="font-semibold text-sm">AVI</h3><p className={`text-[11px] ${textMuted}`}>{aviMode === 'study' ? `Study AI • Class ${selectedClass} ${selectedSubject || ''}` : 'General AI Mode'}</p></div>
+                      </div>
+                      <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-800/50 border border-slate-700/50">
+                        <button onClick={() => setAviMode('study')} className={`px-3 py-1 rounded-lg text-xs font-medium ${aviMode === 'study' ? 'bg-violet-600 text-white' : textMuted}`}>Study AI</button>
+                        <button onClick={() => setAviMode('general')} className={`px-3 py-1 rounded-lg text-xs font-medium ${aviMode === 'general' ? 'bg-violet-600 text-white' : textMuted}`}>General AI</button>
+                      </div>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                      {messages.length === 0 ? (
+                        <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto space-y-4">
+                          <AviAvatar size={72} expression="happy" />
+                          <div><h3 className="text-xl font-bold">Hey! I'm AVI.</h3><p className={`text-sm mt-1 ${textMuted}`}>Your personal AI companion. Ask me anything, learn something new, or let's solve a difficult problem together.</p></div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full pt-2">
+                            {['Explain a difficult concept', 'Solve a physics numerical', 'Summarize this chapter', 'Generate practice questions'].map((p) => (
+                              <button key={p} onClick={() => sendToAvi(p)} className="px-3.5 py-2.5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-violet-500/40 text-xs text-left transition">{p}</button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : messages.map((m) => (
+                        <div key={m.id} className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          {m.role === 'assistant' && <AviAvatar size={32} expression="speaking" className="mt-0.5" />}
+                          <div className={`max-w-[82%] rounded-2xl px-4 py-3 ${m.role === 'user' ? 'bg-violet-600 text-white text-sm' : 'bg-slate-800/70 border border-slate-700/50 text-slate-100'}`}>
+                            {m.role === 'assistant' ? <MarkdownText text={m.text} /> : m.text}
+                          </div>
+                        </div>
+                      ))}
+                      {aviLoading && <div className="flex items-center gap-3"><AviAvatar size={32} expression="thinking" /><div className="px-4 py-2.5 rounded-2xl bg-slate-800/60 text-xs text-slate-400">AVI is thinking...</div></div>}
+                      <div ref={chatEndRef} />
+                    </div>
+                    <form onSubmit={(e) => { e.preventDefault(); sendToAvi(); }} className="p-4 border-t border-slate-800/60 flex items-center gap-2">
+                      <input type="text" value={aviInput} onChange={(e) => setAviInput(e.target.value)} placeholder="Ask AVI anything (English, Hindi, or Hinglish)..." className={`flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none ${darkMode ? 'bg-slate-900 border-slate-700 focus:border-violet-500' : 'bg-slate-100 border-slate-300'}`} />
+                      <button type="submit" disabled={aviLoading || !aviInput.trim()} className="p-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white transition"><Send className="w-4 h-4" /></button>
+                    </form>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'focus' && (
+                <div className="max-w-2xl mx-auto space-y-6">
+                  <div className="text-center"><h2 className="text-2xl font-bold">Focus Mode</h2><p className={`text-sm ${textMuted}`}>Timestamp-accurate timer that persists across tab switches.</p></div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {[{ id: 'pomodoro', label: '25m Pomodoro', mins: 25 }, { id: 'deep50', label: '50m Study', mins: 50 }, { id: 'deep90', label: '90m Deep Work', mins: 90 }, { id: 'stopwatch', label: 'Stopwatch', mins: 0 }].map((m) => (
+                      <button key={m.id} onClick={() => { setTimerRunning(false); setTimerMode(m.id); if (m.mins > 0) { setTimerDurationMin(m.mins); setTimerSecondsLeft(m.mins * 60); } else { setStopwatchSeconds(0); } }} className={`px-4 py-2 rounded-xl text-sm font-medium border transition ${timerMode === m.id ? 'bg-violet-600 text-white border-violet-500' : `${bgCard} ${textMuted}`}`}>{m.label}</button>
+                    ))}
+                  </div>
+                  <div className={`p-10 rounded-3xl border ${bgCard} text-center space-y-6`}>
+                    <div className="text-6xl sm:text-7xl font-mono font-bold tracking-tight text-violet-300">{timerMode === 'stopwatch' ? formatSeconds(stopwatchSeconds) : formatSeconds(timerSecondsLeft)}</div>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      {!timerRunning ? <button onClick={startTimer} className="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-medium flex items-center gap-2"><Play className="w-4 h-4" /> Start</button> : <button onClick={pauseTimer} className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium flex items-center gap-2"><Pause className="w-4 h-4" /> Pause</button>}
+                      <button onClick={resetTimer} className={`px-5 py-3 rounded-xl border ${bgCard} font-medium flex items-center gap-2`}><RotateCcw className="w-4 h-4" /> Reset</button>
+                      {timerMode === 'stopwatch' && stopwatchSeconds > 0 && <button onClick={logStopwatchSession} className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex items-center gap-2"><Check className="w-4 h-4" /> Log Session</button>}
+                    </div>
+                    <div className="pt-4 border-t border-slate-800/50 text-left space-y-3">
+                      <p className={`text-xs font-medium ${textMuted}`}>Session Context</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <select value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)} className={`px-3 py-2 rounded-xl border text-sm ${bgCard}`}>{availableSubjects.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+                        <input type="text" value={timerNote} onChange={(e) => setTimerNote(e.target.value)} placeholder="Session goal / note..." className={`px-3 py-2 rounded-xl border text-sm ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'analytics' && (
+                <div className="space-y-6">
+                  <div><h2 className="text-2xl font-bold">Study Analytics</h2><p className={`text-sm ${textMuted}`}>Calculated exclusively from your real completed focus sessions.</p></div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className={`p-5 rounded-2xl border ${bgCard}`}><p className={`text-xs ${textMuted}`}>Monthly Study Time</p><p className="text-2xl font-bold mt-1">{formatMinutes(stats.monthMin)}</p></div>
+                    <div className={`p-5 rounded-2xl border ${bgCard}`}><p className={`text-xs ${textMuted}`}>Total Sessions</p><p className="text-2xl font-bold mt-1">{stats.totalSessions}</p></div>
+                    <div className={`p-5 rounded-2xl border ${bgCard}`}><p className={`text-xs ${textMuted}`}>Average Session</p><p className="text-2xl font-bold mt-1">{formatMinutes(stats.avgMin)}</p></div>
+                  </div>
+                  <div className={`p-6 rounded-2xl border ${bgCard}`}>
+                    <h3 className="font-semibold mb-4">Subject-wise Distribution (Minutes)</h3>
+                    {stats.subjectChart.length === 0 ? (
+                      <div className="py-12 text-center text-sm text-slate-400">Complete a Focus Mode session to visualize your subject-wise distribution.</div>
+                    ) : (
+                      <div className="space-y-3">
+                        {stats.subjectChart.map((row) => (
+                          <div key={row.subject} className="space-y-1">
+                            <div className="flex justify-between text-xs"><span className="font-medium">{row.subject}</span><span className={textMuted}>{formatMinutes(row.minutes)}</span></div>
+                            <div className="w-full h-3 rounded-full bg-slate-800/70 overflow-hidden"><div className="h-full bg-violet-600 rounded-full" style={{ width: `${Math.round((row.minutes / stats.maxMin) * 100)}%` }} /></div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'rooms' && (
+                <div className={`p-8 rounded-2xl border ${bgCard} max-w-2xl mx-auto text-center space-y-4`}>
+                  <Users className="w-10 h-10 text-violet-400 mx-auto" />
+                  <h2 className="text-xl font-bold">Collaborative Study Rooms</h2>
+                  <p className={`text-sm ${textMuted}`}>Real multiplayer study rooms require a realtime backend server (such as WebSockets or Firebase/Supabase). In keeping with AKSHAYVERSE's strict no-fake-data policy, no simulated participants are shown here.</p>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium"><Info className="w-4 h-4" /> Backend configuration required for live rooms</div>
+                </div>
+              )}
+
+              {activeTab === 'library' && (
+                <div className="space-y-6">
+                  <div><h2 className="text-2xl font-bold">My Library</h2><p className={`text-sm ${textMuted}`}>Your saved chapters, notes, and bookmarks.</p></div>
+                  {bookmarks.length === 0 ? (
+                    <div className={`p-10 rounded-2xl border ${bgCard} text-center space-y-2`}><Bookmark className={`w-8 h-8 mx-auto ${textMuted}`} /><p className="text-sm font-medium">Your library is empty</p><p className={`text-xs ${textMuted}`}>Bookmark chapters from the Learn section to access them quickly here.</p></div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {bookmarks.map((b) => (
+                        <div key={b.id} className={`p-5 rounded-2xl border ${bgCard} flex items-start justify-between gap-3`}>
+                          <div><p className="text-xs text-violet-400">{b.meta}</p><p className="font-semibold mt-1">{b.title}</p></div>
+                          <button onClick={() => toggleBookmark(b)} className="text-slate-400 hover:text-rose-400"><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'goals' && (
+                <div className="max-w-2xl space-y-6">
+                  <div><h2 className="text-2xl font-bold">Goals & Targets</h2><p className={`text-sm ${textMuted}`}>Track your daily, weekly, and chapter targets.</p></div>
+                  <div className={`p-4 rounded-2xl border ${bgCard} flex flex-col sm:flex-row gap-2`}>
+                    <input type="text" value={newGoalTitle} onChange={(e) => setNewGoalTitle(e.target.value)} placeholder="e.g., Complete Chapter 1 notes" className={`flex-1 px-3.5 py-2 rounded-xl border text-sm ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`} />
+                    <select value={newGoalType} onChange={(e) => setNewGoalType(e.target.value)} className={`px-3 py-2 rounded-xl border text-sm ${bgCard}`}><option>Daily</option><option>Weekly</option><option>Chapter</option></select>
+                    <button onClick={addGoal} className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium">Add Goal</button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {goals.map((g) => (
+                      <div key={g.id} className={`p-4 rounded-2xl border ${bgCard} flex items-center justify-between gap-3`}>
+                        <button onClick={() => setGoals((prev) => prev.map((x) => (x.id === g.id ? { ...x, done: !x.done } : x)))} className="flex items-center gap-3 text-left">
+                          {g.done ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className={`w-5 h-5 ${textMuted}`} />}
+                          <div><p className={`text-sm font-medium ${g.done ? 'line-through opacity-60' : ''}`}>{g.title}</p><p className={`text-xs ${textMuted}`}>{g.type} Goal</p></div>
+                        </button>
+                        <button onClick={() => setGoals((prev) => prev.filter((x) => x.id !== g.id))} className="text-slate-400 hover:text-rose-400"><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'settings' && (
+                <div className="max-w-2xl space-y-6">
+                  <div><h2 className="text-2xl font-bold">Settings & Personalization</h2><p className={`text-sm ${textMuted}`}>Manage your academic profile and local data.</p></div>
+                  <div className={`p-6 rounded-2xl border ${bgCard} space-y-4`}>
+                    <div>
+                      <label className={`text-xs font-medium ${textMuted}`}>Student Name</label>
+                      <input type="text" value={studentName} onChange={(e) => setStudentName(e.target.value)} className={`mt-1 w-full px-3.5 py-2 rounded-xl border text-sm ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`} />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className={`text-xs font-medium ${textMuted}`}>Class</label>
+                        <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className={`mt-1 w-full px-3 py-2 rounded-xl border text-sm ${bgCard}`}>
+                          {['6', '7', '8', '9', '10', '11', '12'].map((c) => <option key={c} value={c}>Class {c}</option>)}
+                        </select>
+                      </div>
+                      {isSenior && (
+                        <div>
+                          <label className={`text-xs font-medium ${textMuted}`}>Stream</label>
+                          <select value={selectedStream} onChange={(e) => setSelectedStream(e.target.value)} className={`mt-1 w-full px-3 py-2 rounded-xl border text-sm ${bgCard}`}>
+                            {Object.keys(STREAMS).map((st) => <option key={st} value={st}>{st}</option>)}
+                            <option value="Custom">Custom</option>
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <label className={`text-xs font-medium ${textMuted}`}>Exam / Learning Goal</label>
+                      <input type="text" value={examGoal} onChange={(e) => setExamGoal(e.target.value)} className={`mt-1 w-full px-3.5 py-2 rounded-xl border text-sm ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`} />
+                    </div>
+                  </div>
+                  <div className={`p-6 rounded-2xl border ${bgCard} flex items-center justify-between`}>
+                    <div><p className="font-medium text-sm">Reset Local Data</p><p className={`text-xs ${textMuted}`}>Clears sessions, bookmarks, goals, and chat history.</p></div>
+                    <button onClick={() => { setSessions([]); setBookmarks([]); setGoals([]); setCompletedChapters([]); setConversations([]); setActiveChatId(null); showToast('Local data reset'); }} className="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-medium">Reset Data</button>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
